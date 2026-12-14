@@ -1,0 +1,84 @@
+name: VST3Host
+options:
+  bundleIdPrefix: com.example.vst3host
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  HostApp:
+    type: application
+    platform: iOS
+    sources:
+      - HostApp
+      - Shared
+    dependencies:
+      - target: EffectAUv3
+        embed: true
+    info:
+      path: HostApp/Info.plist
+      properties:
+        CFBundleDisplayName: VST3 Host
+        UILaunchScreen: {}
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UIBackgroundModes:
+          - audio
+        NSMicrophoneUsageDescription: Audio input is used to run effects in real time.
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    entitlements:
+      path: HostApp/HostApp.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.example.vst3host
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.vst3host
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ENABLE_BITCODE: NO
+  EffectAUv3:
+    type: app-extension
+    platform: iOS
+    sources:
+      - EffectAUv3
+      - Shared
+    info:
+      path: EffectAUv3/Info.plist
+      properties:
+        CFBundleDisplayName: VST3 Host Effect
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.AudioUnit-UI
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).AudioUnitViewController
+          NSExtensionAttributes:
+            AudioComponents:
+              - name: "VST3 Host: Effect"
+                description: VST3 effect host
+                manufacturer: Vst3
+                subtype: vhst
+                type: aufx
+                version: 1
+                sandboxSafe: true
+                tags:
+                  - Effects
+    entitlements:
+      path: EffectAUv3/EffectAUv3.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.example.vst3host
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.vst3host.EffectAUv3
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
